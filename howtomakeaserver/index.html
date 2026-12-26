@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Self-host Minecraft · itzmrolas.eu</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta name="description" content="Guides for hosting a Minecraft server on your own hardware.">
+<style>
+:root{color-scheme:dark;--bg:#17191a;--panel:#212426;--line:#33383a;--text:#e8ebe9;--muted:#a2aaa6;--green:#6fbf5a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:400 1rem/1.65 system-ui,"Segoe UI",sans-serif}
+h1,h2,h3{font-weight:500;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.02em}
+h2{font-size:1.5rem;margin:44px 0 16px}
+h3{font-size:1.1rem;margin:28px 0 8px}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+header{position:sticky;top:0;z-index:2;background:#171d25;border-bottom:1px solid var(--line);padding:calc(14px + env(safe-area-inset-top)) 20px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+header nav{display:flex;gap:18px;overflow-x:auto;max-width:100%;color:var(--muted);font-size:.9rem;white-space:nowrap}
+header a:hover{color:var(--green)}
+main{max-width:1040px;margin:auto;padding:0 20px 60px;min-height:80vh}
+.hero{display:grid;grid-template-columns:1fr 240px;gap:32px;align-items:center;padding:56px 0 8px}
+.hero p{color:var(--muted);margin:16px 0 24px;max-width:52ch}
+.hero svg{width:100%}
+input{width:100%;padding:14px 18px;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card:hover{border-color:var(--green)}
+.card h3{margin:0 0 6px}
+.card p,small{color:var(--muted);font-size:.9rem}
+.tag{display:block;color:var(--green);font-size:.8rem;margin-bottom:8px}
+.list a{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.list a:hover{color:var(--green)}
+article{max-width:740px;padding-top:40px}
+article>p{margin-top:14px}
+ul{padding-left:20px}
+.step{border-left:2px solid var(--green);padding-left:18px;margin-top:24px}
+.step h3{margin-top:0}
+.code{position:relative;background:#0e100f;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+pre{padding:44px 14px 14px;overflow-x:auto;font:.88rem/1.6 ui-monospace,Consolas,monospace}
+.code button{position:absolute;top:8px;right:8px;font:inherit;font-size:.8rem;color:var(--text);background:var(--line);border:0;border-radius:6px;padding:3px 12px;cursor:pointer}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.flow span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.9rem}
+.flow i{color:var(--green);font-style:normal}
+figcaption{color:var(--muted);font-size:.85rem;margin-top:6px}
+figure{margin-top:20px}
+footer{border-top:1px solid var(--line);padding:24px 20px calc(24px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:.9rem}
+@media(max-width:700px){.hero{grid-template-columns:1fr;padding-top:32px}.hero svg{display:none}header{position:static}}
+</style>
+</head>
+<body>
+<header><span><a href="https://articles.itzmrolas.eu">← All articles</a> &nbsp; <a href="#">Minecraft · Self-hosting guide</a></span><nav id="nav" aria-label="Categories"></nav></header>
+<main id="app"></main>
+<footer>Run it on your own hardware. Not affiliated with Mojang or Microsoft. · <a href="https://itzmrolas.eu/privacy">Privacy Policy</a></footer>
+
+<script>
+const CATS={start:['Getting Started','Set up your first server'],java:['Java Servers','Vanilla, Paper, Fabric, Forge'],net:['Networking','Ports, IP addresses, connectivity'],config:['Configuration','server.properties and game rules'],mods:['Plugins & Mods','Add and manage features'],admin:['Administration','Permissions, backups, commands'],fix:['Troubleshooting','Find and fix problems'],perf:['Performance','RAM and lag']};
+
+// To add a guide, copy one object. Newest guides go at the end.
+// steps: [title, text, optional code]
+const G=[
+{id:'first-server',cat:'start',level:'Beginner',title:'Host your first server',intro:'Run a vanilla server on your own PC and join it from the same computer.',needs:['A 64-bit PC with at least 4 GB of free RAM','Minecraft: Java Edition','Java 25 for Minecraft 26.1 and newer (Java 21 for 1.20.5 to 1.21.11)'],
+steps:[['Check Java','Install a JDK if this command fails or shows an old version.','java -version'],['Download the server','Get server.jar from minecraft.net/download/server and put it in an empty folder.'],['Run it once','Open a terminal in that folder. The first run stops and creates eula.txt.','java -Xms2G -Xmx2G -jar server.jar --nogui'],['Accept the EULA','Read the Minecraft EULA. If you agree, change this line in eula.txt and run the server again.','eula=true'],['Join','When the console prints "Done", add this address under Multiplayer.','localhost']],
+screen:'[Server thread/INFO]: Starting minecraft server\n[Server thread/INFO]: Done! For help, type "help"',
+trouble:['"UnsupportedClassVersionError" means your Java is too old.','The server must be the same Minecraft version as your game.'],rel:['paper','port-forward','properties']},
+{id:'paper',cat:'java',level:'Beginner',title:'Set up a Paper server',intro:'Paper runs plugins and usually performs better than vanilla.',needs:['A suitable Java version','An empty folder'],
+steps:[['Download','Get the jar for your Minecraft version from papermc.io and rename it paper.jar.'],['Make a start script','On Windows, save this as start.bat. On Linux, use the java line in start.sh.','java -Xms4G -Xmx4G -jar paper.jar --nogui\npause'],['Start','Run the script, set eula=true in eula.txt, then run it again. A plugins folder appears.']],
+trouble:['If the window closes at once, run the script from a terminal to read the error.'],rel:['plugins','ram','backups']},
+{id:'modded',cat:'java',level:'Intermediate',title:'Fabric and Forge servers',intro:'Mod loaders let you add new blocks, mobs and mechanics. Choose the loader your mods were built for.',needs:['Java for your Minecraft version','A list of mods and their loader'],
+steps:[['Fabric','Download the server launcher from fabricmc.net, place it in a folder and start it.','java -Xmx4G -jar fabric-server-launch.jar --nogui'],['Forge','Download the installer from files.minecraftforge.net and install the server.','java -jar forge-installer.jar --installServer'],['Start Forge','Use the generated run.bat or run.sh. Set memory in user_jvm_args.txt.','-Xmx6G'],['Add mods','Put mod files in the mods folder. Players usually need the same content mods.']],
+trouble:['A crash naming a missing class often means a client-only mod is on the server.','The file names above may include version numbers. Use yours.'],rel:['plugins','ram','crashes']},
+{id:'port-forward',cat:'net',level:'Intermediate',title:'Let friends join: port forwarding',intro:'Send Minecraft traffic from your router to the computer running the server.',needs:['A working server','Access to your router settings','A public IP address from your internet provider'],flow:['Friend','Your public IP','Router :25565','Server PC :25565'],
+steps:[['Find your local IP','Look for the IPv4 address (Windows) or inet address (Linux).','ipconfig\n\nip addr'],['Reserve that address','In the router, create a DHCP reservation so the local IP does not change.'],['Forward the port','Add a rule: TCP 25565 to your server PC. Allow Java through the PC firewall.'],['Share your public IP','Search "what is my IP". Friends connect to that address. Only share it with people you trust.'],['Use a whitelist','Stop strangers from joining.','whitelist on\nwhitelist add PlayerName']],
+trouble:['If the router WAN address differs from your public IP, you may be behind CGNAT. Ask your provider for a public IPv4 address, or use IPv6 if everyone has it.','Test from another network, such as a friend’s connection.'],rel:['cant-connect','first-server']},
+{id:'properties',cat:'config',level:'Beginner',title:'server.properties and game rules',intro:'Control difficulty, player limit, view distance and world behaviour.',needs:['A server that has started at least once'],
+steps:[['Edit the file','Stop the server, edit server.properties, then start it again.','difficulty=normal\ngamemode=survival\nmax-players=10\nview-distance=8\nsimulation-distance=6\nwhite-list=true\nmotd=My home server'],['Set game rules','Type these in the console. These names apply to 1.21.11 and newer; older versions use names like keepInventory.','gamerule keep_inventory true\ngamerule pvp false']],
+trouble:['If changes disappear, you edited the file while the server was running.'],rel:['ram','permissions']},
+{id:'plugins',cat:'mods',level:'Beginner',title:'Install and manage plugins',intro:'Plugins add commands and features to Paper servers. Players do not need to install anything.',needs:['A Paper server','Plugins that support your version'],
+steps:[['Download carefully','Use the official project page, Hangar or Modrinth. Plugins can run any code on your PC.'],['Install','Stop the server, copy the .jar into plugins, then start it.'],['Check and configure','List loaded plugins, then edit files in plugins/PluginName/ with the server stopped.','plugins']],
+trouble:['A red name means it failed to load. Read the first error in logs/latest.log.','Restart instead of using /reload.'],rel:['paper','permissions','crashes']},
+{id:'permissions',cat:'admin',level:'Intermediate',title:'Permissions and console commands',intro:'Give people only the access they need.',needs:['Paper with the LuckPerms plugin for groups'],
+steps:[['Everyday commands','Console commands need no slash.','list\nsay Restarting in 5 minutes\nkick PlayerName\nban PlayerName\nstop'],['Create a group','Grant a single ability instead of operator status.','lp creategroup moderator\nlp group moderator permission set minecraft.command.kick true\nlp user PlayerName parent add moderator']],
+trouble:['Operator (op) gives very wide control. Give it only to people you fully trust.'],rel:['plugins','backups']},
+{id:'backups',cat:'admin',level:'Beginner',title:'Back up and maintain your world',intro:'A backup protects you from corruption, griefing and bad updates.',needs:['A second drive or another computer'],
+steps:[['Pause saving','Run these in the console and wait for the save to finish.','save-off\nsave-all flush'],['Copy the server folder','Copy the whole folder to your backup drive, then turn saving on.','save-on'],['Test a restore','Start a copy of the backup to prove it works. Do this before every update.']],
+trouble:['Forgetting save-on leaves the world unsaved.'],rel:['permissions','crashes']},
+{id:'cant-connect',cat:'fix',level:'Beginner',title:'Fix "Can’t connect to server"',intro:'Test one network step at a time to find where the connection stops.',needs:['Access to the server console'],flow:['Same PC','Same Wi-Fi','Internet'],
+steps:[['Same PC','Join with localhost. If it fails, the server itself is the problem.'],['Same network','Join with the local IP. If it fails, check the firewall.'],['Internet','Ask a friend to join with your public IP. If it fails, check port forwarding and CGNAT.'],['Check the port','Confirm the server is listening.','netstat -an | findstr 25565\n\nss -ltn | grep 25565']],
+trouble:['Leave server-ip empty in server.properties unless you know you need it.','"Outdated server" means the versions do not match.'],rel:['port-forward','crashes']},
+{id:'crashes',cat:'fix',level:'Intermediate',title:'Read logs and crash reports',intro:'The log usually names what broke.',needs:['A server folder you have backed up'],
+steps:[['Open the log','Read logs/latest.log and the crash-reports folder. Find the first error, not the last.'],['Isolate','Move half the plugins or mods out and start again. Repeat with the group that fails.']],
+screen:'[ERROR]: Could not load plugin "Example.jar"\nUnknownDependencyException: Vault',
+trouble:['The example above means you need to install the missing plugin, Vault.'],rel:['plugins','modded','backups']},
+{id:'ram',cat:'perf',level:'Beginner',title:'Choose how much RAM to give',intro:'Enough memory matters, but giving Java everything can make the whole PC slow.',needs:['Know your total RAM'],
+steps:[['Start sensibly','About 4 GB suits a few friends on Paper; large modpacks often need 6 to 10 GB. Leave at least 2 GB for the system.'],['Set the limit','Edit your start script.','java -Xms4G -Xmx4G -jar paper.jar --nogui']],
+trouble:['"OutOfMemoryError" means the limit is too low or a mod is leaking memory.'],rel:['lag','paper']},
+{id:'lag',cat:'perf',level:'Advanced',title:'Find and reduce lag',intro:'Measure first. Lag can come from the server, the network or a player’s PC.',needs:['A Paper server'],
+steps:[['Measure','MSPT below 50 means the server keeps up with 20 ticks per second.','tps\nmspt'],['Profile','Paper includes spark. Run it while the lag happens and open the report link.','spark profiler start --timeout 120'],['Reduce work','Lower view and simulation distance, then limit huge mob farms.','view-distance=7\nsimulation-distance=5'],['Pre-generate','With the Chunky plugin, create chunks before players explore.','chunky radius 3000\nchunky start']],
+trouble:['An SSD helps with stutter while loading new chunks.'],rel:['ram','properties']}
+];
+
+const $=id=>document.getElementById(id),app=$('app');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const by=id=>G.find(g=>g.id===id);
+const card=g=>`<a class="card" href="#${g.id}"><span class="tag">${esc(CATS[g.cat][0])} · ${g.level}</span><h3>${esc(g.title)}</h3><p>${esc(g.intro)}</p></a>`;
+const grid=a=>`<div class="grid">${a.map(card).join('')}</div>`;
+const rows=a=>`<div class="list">${a.map(g=>`<a href="#${g.id}"><span>${esc(g.title)}</span><small>${g.level}</small></a>`).join('')}</div>`;
+const code=c=>`<div class="code"><button type="button">Copy</button><pre>${esc(c)}</pre></div>`;
+const list=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+
+// Pixel grass block
+const block=()=>{let r='';for(let y=0;y<10;y++)for(let x=0;x<10;x++){const grass=y<3||(y===3&&(x*7)%3===0);const c=grass?['#6fbf5a','#5aa548','#83cc6c']:['#80593b','#6d4a31','#946a47'];r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c[(x*5+y*3+x*y)%3]}"/>`}return `<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`};
+
+function home(){
+app.innerHTML=`<section class="hero"><div><h1>Your world, running on your own computer</h1><p>Learn to set up, secure and maintain a Minecraft server on hardware you own.</p><input id="q" type="search" placeholder="Search guides, e.g. port forwarding" aria-label="Search guides"></div>${block()}</section>
+<div id="results" aria-live="polite"></div><div id="home">
+<h2>Featured tutorials</h2>${grid(['first-server','paper','port-forward'].map(by))}
+<h2 id="categories">Browse by category</h2><div class="grid">${Object.entries(CATS).map(([k,v])=>`<a class="card" href="#cat-${k}"><h3>${esc(v[0])}</h3><p>${v[1]}</p></a>`).join('')}</div>
+<h2>Latest guides</h2>${rows(G.slice(-4).reverse())}
+<h2>Popular tutorials</h2>${rows(['cant-connect','plugins','backups','ram'].map(by))}</div>`;
+$('q').oninput=e=>{const words=e.target.value.toLowerCase().split(/\s+/).filter(Boolean);
+$('home').hidden=words.length>0;
+if(!words.length){$('results').innerHTML='';return}
+const hit=G.filter(g=>{const t=JSON.stringify([g,CATS[g.cat]]).toLowerCase();return words.every(w=>t.includes(w))});
+$('results').innerHTML=`<h2>${hit.length} result${hit.length===1?'':'s'}</h2>`+(hit.length?grid(hit):'<p>No guide matches. Try a shorter word such as "port" or "RAM".</p>')};
+}
+
+function guide(g){
+app.innerHTML=`<article><a class="tag" href="#cat-${g.cat}">← ${esc(CATS[g.cat][0])}</a><h1>${esc(g.title)}</h1><p><small>Difficulty: ${g.level}</small></p><p>${esc(g.intro)}</p>
+<h2>Requirements</h2>${list(g.needs)}
+${g.flow?`<figure><div class="flow">${g.flow.map(x=>`<span>${x}</span>`).join('<i>→</i>')}</div><figcaption>Connection path</figcaption></figure>`:''}
+<h2>Steps</h2>${g.steps.map((s,i)=>`<div class="step"><h3>${i+1}. ${esc(s[0])}</h3><p>${esc(s[1])}</p>${s[2]?code(s[2]):''}</div>`).join('')}
+${g.screen?`<figure><div class="code"><pre>${esc(g.screen)}</pre></div><figcaption>Illustration of console output (shortened)</figcaption></figure>`:''}
+<h2>Troubleshooting</h2>${list(g.trouble)}
+<h2>Related tutorials</h2>${rows(g.rel.map(by))}</article>`;
+}
+
+function route(){
+const h=location.hash.slice(1),g=by(h),c=h.startsWith('cat-')&&CATS[h.slice(4)];
+if(g)guide(g);
+else if(c)app.innerHTML=`<article><h1>${esc(c[0])}</h1><p>${c[1]}</p><h2>Guides</h2>${grid(G.filter(x=>x.cat===h.slice(4)))}</article>`;
+else home();
+document.title=(g?g.title:c?c[0]:'Self-host Minecraft')+' · itzmrolas.eu';
+scrollTo(0,0);
+}
+
+$('nav').innerHTML=Object.entries(CATS).map(([k,v])=>`<a href="#cat-${k}">${esc(v[0])}</a>`).join('');
+app.addEventListener('click',async e=>{
+const b=e.target.closest('.code button');if(!b)return;
+const pre=b.nextElementSibling;
+try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Copied'}
+catch{getSelection().selectAllChildren(pre);b.textContent='Press Ctrl+C'}
+setTimeout(()=>b.textContent='Copy',1800);
+});
+addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>
